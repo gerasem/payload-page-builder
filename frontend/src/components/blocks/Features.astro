@@ -1,0 +1,40 @@
+---
+import Heading from '../Heading.astro';
+interface FeatureItem {
+  icon?: string;
+  title: string;
+  description?: string;
+}
+
+interface Props {
+  heading?: {
+    text?: string;
+    level?: string;
+    icon?: string;
+  };
+  items: FeatureItem[];
+}
+
+const { heading, items = [] } = Astro.props;
+---
+
+<section class="section">
+  <div class="container">
+    <Heading heading={heading} defaultLevel="h2" className="title is-size-2 has-text-centered mb-6" />
+    <div class="columns is-multiline">
+      {items.map((item) => (
+        <div class="column is-4">
+          <div class="box has-text-centered py-6" style="height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center;">
+            <div class="is-size-1 mb-4" style="line-height: 1;">
+              {item.icon}
+            </div>
+            <h3 class="title is-size-4 mb-3">{item.title}</h3>
+            {item.description && (
+              <p class="has-text-grey-darker is-size-6">{item.description}</p>
+            )}
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

@@ -1,0 +1,35 @@
+---
+import Hero from './blocks/Hero.astro';
+import Features from './blocks/Features.astro';
+import TextBlock from './blocks/TextBlock.astro';
+import ProductGrid from './blocks/ProductGrid.astro';
+
+interface Props {
+  layout?: any[];
+}
+
+const { layout = [] } = Astro.props;
+---
+
+{layout && layout.map((block) => {
+  switch (block.blockType) {
+    case 'hero':
+      return <Hero {...block} />;
+    case 'features':
+      return <Features {...block} />;
+    case 'textBlock':
+      return <TextBlock {...block} />;
+    case 'productGrid':
+      return <ProductGrid {...block} />;
+    default:
+      return (
+        <div class="section">
+          <div class="container">
+            <div class="notification is-warning">
+              Unknown block type: <strong>{block.blockType}</strong>
+            </div>
+          </div>
+        </div>
+      );
+  }
+})}

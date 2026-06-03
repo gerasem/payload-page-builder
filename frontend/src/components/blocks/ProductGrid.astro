@@ -1,0 +1,150 @@
+---
+import Heading from '../Heading.astro';
+import ProductCard from './ProductCard.astro';
+
+interface Props {
+  heading?: {
+    text?: string;
+    level?: string;
+    icon?: string;
+  };
+  source: 'all' | 'manual';
+  selectedProducts?: any[];
+  limit?: number;
+  columnsDesktop?: string;
+  columnsTablet?: string;
+  columnsMobile?: string;
+  showPrice?: boolean;
+  showDescription?: boolean;
+}
+
+const {
+  heading,
+  source,
+  selectedProducts = [],
+  limit = 6,
+  columnsDesktop = '3',
+  columnsTablet = '2',
+  columnsMobile = '1',
+  showPrice = true,
+  showDescription = true,
+} = Astro.props;
+
+// Bulma responsive column classes use -desktop, -tablet, -mobile suffixes.
+// The number maps to a fraction of the 12-column grid.
+const desktopClassMap: Record<string, string> = {
+  '1': 'is-12-desktop',
+  '2': 'is-6-desktop',
+  '3': 'is-4-desktop',
+  '4': 'is-3-desktop',
+  '5': 'is-one-fifth-desktop',
+  '6': 'is-2-desktop',
+};
+
+const tabletClassMap: Record<string, string> = {
+  '1': 'is-12-tablet',
+  '2': 'is-6-tablet',
+  '3': 'is-4-tablet',
+  '4': 'is-3-tablet',
+};
+
+const mobileClassMap: Record<string, string> = {
+  '1': 'is-12-mobile',
+  '2': 'is-6-mobile',
+};
+
+const desktopClass = desktopClassMap[columnsDesktop] || 'is-4-desktop';
+const tabletClass = tabletClassMap[columnsTablet] || 'is-6-tablet';
+const mobileClass = mobileClassMap[columnsMobile] || 'is-12-mobile';
+
+let products: any[] = [];
+
+if (source === 'all') {
+  try {
+    const res = await fetch(
+      `http://localhost:3000/api/products?limit=${limit}&sort=-createdAt`
+    );
+    if (res.ok) {
+      const data = await res.json();
+      products = data.docs || [];
+    }
+  } catch (e) {
+    // API unavailable — products stays empty
+  }
+} else if (source === 'manual' && selectedProducts.length > 0) {
+  // Check if products are populated objects or just IDs
+  const needsFetch = selectedProducts.some(
+    (p) => typeof p === 'number' || typeof p === 'string'
+  );
+
+  if (needsFetch) {
+    const fetched = await Promise.all(
+      selectedProducts.map(async (idOrObj) => {
+        const id = typeof idOrObj === 'object' ? idOrObj.id : idOrObj;
+        try {
+          const res = await fetch(`http://localhost:3000/api/products/${id}`);
+          if (res.ok) return res.json();
+        } catch (e) {
+          // skip
+        }
+        return null;
+      })
+    );
+    products = fetched.filter(Boolean);
+  } else {
+    products = selectedProducts;
+  }
+}
+
+// Prepend Payload server URL to image paths
+const PAYLOAD_URL = 'http://localhost:3000';
+products = products.map((p) => {
+  if (p.image && typeof p.image === 'object' && p.image.url) {
+    return {
+      ...p,
+      image: {
+        ...p.image,
+        url: p.image.url.startsWith('http')
+          ? p.image.url
+          : `${PAYLOAD_URL}${p.image.url}`,
+      },
+    };
+  }
+  return p;
+});
+---
+
+<section class="section">
+  <div class="container">
+    <Heading heading={heading} defaultLevel="h2" className="title is-3 has-text-centered mb-6" />
+
+    {products.length > 0 ? (
+      <div class="columns is-multiline is-mobile">
+        {products.map((product) => (
+          <div class={`column ${desktopClass} ${tabletClass} ${mobileClass}`}>
+            <ProductCard
+              name={product.name}
+              slug={product.slug}
+              description={product.description}
+              price={product.price}
+              currency={product.currency}
+              image={product.image}
+              category={
+                typeof product.category === 'object'
+                  ? product.category?.name
+                  : product.category
+              }
+              inStock={product.inStock}
+              showPrice={showPrice}
+              showDescription={showDescription}
+            />
+          </div>
+        ))}
+      </div>
+    ) : (
+      <div class="notification is-info">
+        No products found. Add some in the Payload CMS admin panel.
+      </div>
+    )}
+  </div>
+</section>

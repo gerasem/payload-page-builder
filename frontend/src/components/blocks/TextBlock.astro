@@ -1,0 +1,62 @@
+---
+interface Props {
+  content: {
+    root?: any;
+    [key: string]: any;
+  };
+}
+
+const { content } = Astro.props;
+
+// Рекурсивный сериализатор Lexical JSON -> HTML
+function serialize(node: any): string {
+  if (!node) return '';
+
+  if (node.type === 'text') {
+    let text = node.text || '';
+    // Применяем форматирование Lexical (битовые маски)
+    if (node.format & 1) text = `<strong>${text}</strong>`; // Bold
+    if (node.format & 2) text = `<em>${text}</em>`; // Italic
+    if (node.format & 4) text = `<del>${text}</del>`; // Strikethrough
+    if (node.format & 8) text = `<u>${text}</u>`; // Underline
+    if (node.format & 16) text = `<code>${text}</code>`; // Code
+    return text;
+  }
+
+  const childrenHtml = node.children ? node.children.map((child: any) => serialize(child)).join('') : '';
+
+  switch (node.type) {
+    case 'root':
+      return childrenHtml;
+    case 'paragraph':
+      return `<p>${childrenHtml}</p>`;
+    case 'heading':
+      const tag = node.tag || 'h2';
+      // Bulma автоматически стилизует h1-h6 внутри контейнера с классом content
+      return `<${tag}>${childrenHtml}</${tag}>`;
+    case 'list':
+      const listTag = node.listType === 'number' ? 'ol' : 'ul';
+      return `<${listTag}>${childrenHtml}</${listTag}>`;
+    case 'listitem':
+      return `<li>${childrenHtml}</li>`;
+    case 'link':
+      const url = node.fields?.url || node.url || '';
+      const target = node.fields?.newTab ? ' target="_blank" rel="noopener noreferrer"' : '';
+      return `<a href="${url}"${target}>${childrenHtml}</a>`;
+    default:
+      return childrenHtml;
+  }
+}
+
+const htmlContent = content?.root ? serialize(content.root) : '';
+---
+
+<section class="section">
+  <div class="container">
+    <div class="columns is-centered">
+      <div class="column is-8">
+        <div class="content is-medium" set:html={htmlContent}></div>
+      </div>
+    </div>
+  </div>
+</section>

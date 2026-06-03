@@ -1,0 +1,25 @@
+---
+import Heading from '../Heading.astro';
+
+interface Props {
+  heading?: {
+    text?: string;
+    level?: string;
+    icon?: string;
+  };
+  subtitle?: string;
+  color?: string;
+  size?: string;
+}
+
+const { heading, subtitle, color = 'primary', size = 'medium' } = Astro.props;
+---
+
+<section class={`hero is-${color} is-${size}`}>
+  <div class="hero-body">
+    <div class="container">
+      <Heading heading={heading} defaultLevel="h1" className="title is-size-1 has-text-weight-bold" />
+      {subtitle && <p class="subtitle is-size-4 mt-3">{subtitle}</p>}
+    </div>
+  </div>
+</section>

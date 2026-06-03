@@ -1,0 +1,26 @@
+---
+interface Props {
+  heading?: {
+    text?: string;
+    level?: string;
+    icon?: string;
+  };
+  defaultLevel?: string;
+  className?: string;
+}
+
+const { heading, defaultLevel = 'h2', className = '' } = Astro.props;
+
+if (!heading || !heading.text) {
+  // Return nothing if there is no text
+  return;
+}
+
+const level = heading.level || defaultLevel;
+const Tag = level as any; // Dynamic tag rendering in Astro uses standard variable assignment
+---
+
+<Tag class={className}>
+  {heading.icon && <span class="mr-2">{heading.icon}</span>}
+  {heading.text}
+</Tag>

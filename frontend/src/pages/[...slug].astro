@@ -1,0 +1,62 @@
+---
+import Layout from '../layouts/Layout.astro';
+import RenderBlocks from '../components/RenderBlocks.astro';
+
+const { slug } = Astro.params;
+
+// If slug is empty (home page), request 'index' from CMS
+const targetSlug = slug || 'index';
+
+let pageData = null;
+let errorMsg = null;
+
+try {
+  const response = await fetch(`http://localhost:3000/api/pages?where[slug][equals]=${targetSlug}`);
+  if (response.ok) {
+    const data = await response.json();
+    if (data.docs && data.docs.length > 0) {
+      pageData = data.docs[0];
+    }
+  } else {
+    errorMsg = `API returned an error: ${response.status} ${response.statusText}`;
+  }
+} catch (e: any) {
+  errorMsg = `Could not connect to the Payload backend: ${e.message}`;
+}
+---
+
+<Layout title={pageData ? pageData.title : 'Page Not Found'} description={pageData ? `Viewing page: ${pageData.title}` : 'Page Not Found'}>
+  {pageData ? (
+    <RenderBlocks layout={pageData.layout} />
+  ) : (
+    <section class="section">
+      <div class="container has-text-centered py-6">
+        <h1 class="title is-size-1 has-text-grey-light mb-4">ℹ️</h1>
+        <h2 class="title is-size-3">Page not found in CMS</h2>
+        <p class="subtitle is-size-5 has-text-grey mt-3">
+          {errorMsg ? (
+            <span class="has-text-danger">{errorMsg}</span>
+          ) : (
+            `Page with URL "/${slug || ''}" (slug: "${targetSlug}") was not found.`
+          )}
+        </p>
+
+        <div class="box mt-6 max-width-600" style="max-width: 500px; margin: 0 auto; text-align: left;">
+          <h3 class="title is-size-5">What to do next?</h3>
+          <ol class="content">
+            <li>Go to the <strong>Payload Admin Panel</strong>.</li>
+            <li>Create a <strong>Pages</strong> collection (if it doesn't exist).</li>
+            <li>Create a page with slug = <code>{targetSlug}</code>.</li>
+            <li>Add blocks using the builder (e.g. Hero and Features).</li>
+            <li>Publish the page and refresh this tab!</li>
+          </ol>
+        </div>
+
+        <div class="buttons is-centered mt-6">
+          <a href="/" class="button is-primary">Home</a>
+          <a href="http://localhost:3000/admin" target="_blank" class="button is-link">Payload Admin</a>
+        </div>
+      </div>
+    </section>
+  )}
+</Layout>
