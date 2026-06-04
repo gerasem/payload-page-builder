@@ -3,6 +3,7 @@ import Hero from './blocks/Hero.astro';
 import Features from './blocks/Features.astro';
 import TextBlock from './blocks/TextBlock.astro';
 import ProductGrid from './blocks/ProductGrid.astro';
+import HeadingBlock from './blocks/HeadingBlock.astro';
 
 interface Props {
   layout?: any[];
@@ -21,6 +22,8 @@ const { layout = [] } = Astro.props;
       return <TextBlock {...block} />;
     case 'productGrid':
       return <ProductGrid {...block} />;
+    case 'headingBlock':
+      return <HeadingBlock {...block} />;
     default:
       return (
         <div class="section">

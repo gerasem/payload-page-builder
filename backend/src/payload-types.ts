@@ -236,7 +236,14 @@ export interface Page {
             blockType: 'textBlock';
           }
         | {
-            title?: string | null;
+            heading?: {
+              text?: string | null;
+              level?: ('h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6') | null;
+              /**
+               * Optional. e.g. ⚡ 🎨 🚀 or leave empty
+               */
+              icon?: string | null;
+            };
             source: 'all' | 'manual';
             selectedProducts?: (number | Product)[] | null;
             limit?: number | null;
@@ -248,6 +255,20 @@ export interface Page {
             id?: string | null;
             blockName?: string | null;
             blockType: 'productGrid';
+          }
+        | {
+            heading: {
+              text: string;
+              level?: ('h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6') | null;
+              /**
+               * Optional. e.g. ⚡ 🎨 🚀 or leave empty
+               */
+              icon?: string | null;
+            };
+            alignment?: ('left' | 'center' | 'right') | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'headingBlock';
           }
       )[]
     | null;
@@ -450,7 +471,13 @@ export interface PagesSelect<T extends boolean = true> {
         productGrid?:
           | T
           | {
-              title?: T;
+              heading?:
+                | T
+                | {
+                    text?: T;
+                    level?: T;
+                    icon?: T;
+                  };
               source?: T;
               selectedProducts?: T;
               limit?: T;
@@ -459,6 +486,20 @@ export interface PagesSelect<T extends boolean = true> {
               columnsMobile?: T;
               showPrice?: T;
               showDescription?: T;
+              id?: T;
+              blockName?: T;
+            };
+        headingBlock?:
+          | T
+          | {
+              heading?:
+                | T
+                | {
+                    text?: T;
+                    level?: T;
+                    icon?: T;
+                  };
+              alignment?: T;
               id?: T;
               blockName?: T;
             };
